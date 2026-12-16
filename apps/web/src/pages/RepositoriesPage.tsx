@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { PullRequestCounts, PullRequestItem, PullRequestStatusFilter, RepositorySummary } from '@osct/shared';
 import { useAuth } from '../app/AuthProvider';
 import { AgentPanel } from '../components/agent/AgentPanel';
@@ -199,9 +199,12 @@ export function RepositoriesPage() {
                   </li>
                 ))}
                 {filteredRepos.length === 0 && (
-                  <p className="py-4 text-center text-xs text-[var(--color-muted)]">
-                    No repos match.
-                  </p>
+                  <li className="py-4 text-center text-xs text-[var(--color-muted)]">
+                    <p>{repos.length === 0 ? 'No repositories synced yet.' : 'No repos match this filter.'}</p>
+                    {repos.length === 0 && (
+                      <Link to="/" className="btn btn-primary mt-3">Sync from Overview</Link>
+                    )}
+                  </li>
                 )}
               </ul>
             )}

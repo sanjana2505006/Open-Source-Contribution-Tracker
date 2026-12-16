@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import type { IssueCounts, IssueItem, IssueRoleFilter, IssueStatusFilter } from '@osct/shared';
 import { useAuth } from '../app/AuthProvider';
@@ -188,10 +188,15 @@ export function IssuesPage() {
 
         <Panel flush title={panelTitle} subtitle={panelSubtitle}>
           {!loading && !error && total === 0 && (
-            <p className="border-b border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-muted)]">
-              No issues saved yet. Click <strong>Sync issues from GitHub</strong> above — it only
-              pulls issues (much faster than a full sync on Overview).
-            </p>
+            <div className="border-b border-[var(--color-border)] px-4 py-4 text-sm text-[var(--color-muted)]">
+              <p>{counts.all === 0 ? 'No issues synced yet.' : emptyMessage}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className="btn btn-primary" onClick={handleSyncIssues} disabled={syncing}>
+                  {syncing ? 'Syncing issues…' : 'Sync issues from GitHub'}
+                </button>
+                <Link to="/discover" className="btn btn-secondary">Explore Discover</Link>
+              </div>
+            </div>
           )}
           <IssueTable
             issues={issues}

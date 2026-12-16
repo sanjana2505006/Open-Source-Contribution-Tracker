@@ -170,20 +170,19 @@ export function DiscoverPage() {
                     {data.statusNote ??
                       'No good-first issues found for your stack yet. Try a full sync on Overview.'}
                   </p>
-                  <p className="mt-3">
-                    <Link to="/" className="text-[var(--color-accent)] hover:underline">
-                      Sync from Overview
-                    </Link>
-                    {' · '}
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
                     <button
                       type="button"
-                      className="text-[var(--color-accent)] hover:underline"
+                      className="btn btn-primary"
                       onClick={load}
                       disabled={loading}
                     >
                       Refresh matches
                     </button>
-                  </p>
+                    <Link to="/" className="btn btn-secondary">
+                      Sync from Overview
+                    </Link>
+                  </div>
                 </div>
               ) : (
                 <ul className="divide-y divide-[var(--color-border)]">
