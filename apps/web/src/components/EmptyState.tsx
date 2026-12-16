@@ -1,15 +1,19 @@
 import type { ReactNode } from 'react';
+import { BookmarkIcon } from './icons/BookmarkIcon';
 import { PullRequestIcon } from './icons/PullRequestIcon';
 
 type Props = {
   title: string;
   description: string;
   action?: ReactNode;
-  icon?: 'inbox' | 'search' | 'timeline' | 'github';
+  icon?: 'inbox' | 'search' | 'timeline' | 'github' | 'bookmark';
 };
 
 function EmptyIcon({ name }: { name: NonNullable<Props['icon']> }) {
   const className = 'h-6 w-6 text-[var(--color-muted)]';
+  if (name === 'bookmark') {
+    return <BookmarkIcon className={className} />;
+  }
   if (name === 'github') {
     return (
       <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden>
