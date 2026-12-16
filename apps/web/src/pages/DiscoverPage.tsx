@@ -29,6 +29,16 @@ export function DiscoverPage() {
   const [agentOpen, setAgentOpen] = useState(false);
   const [agentIssue, setAgentIssue] = useState<IssueItem | null>(null);
   const [agentInitialMessage, setAgentInitialMessage] = useState<string | null>(null);
+  const [expandedIssues, setExpandedIssues] = useState<Set<number>>(new Set());
+
+  const toggleReason = (id: number) => {
+    setExpandedIssues((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const load = useCallback(() => {
     if (!user) return;
@@ -164,6 +174,12 @@ export function DiscoverPage() {
                   {data.statusNote}
                 </p>
               )}
+              {data.items.length > 0 && (
+                <p className="border-b border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-muted)]">
+                  Match scores rise for repos you know, languages you use, recently updated issues,
+                  and the help wanted label.
+                </p>
+              )}
               {data.items.length === 0 ? (
                 <div className="px-4 py-10 text-center text-sm text-[var(--color-muted)]">
                   <p>
@@ -226,9 +242,24 @@ export function DiscoverPage() {
                               </>
                             )}
                           </p>
-                          <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-text)]">
-                            {issue.matchReason}
-                          </p>
+                          <button
+                            type="button"
+                            className="mt-1.5 text-xs font-medium text-[var(--color-accent)] hover:underline"
+                            aria-expanded={expandedIssues.has(issue.id)}
+                            aria-controls={`match-reason-${issue.id}`}
+                            onClick={() => toggleReason(issue.id)}
+                          >
+                            {expandedIssues.has(issue.id) ? 'Hide match details' : 'Why this issue?'}
+                          </button>
+                          {expandedIssues.has(issue.id) && (
+                            <p
+                              id={`match-reason-${issue.id}`}
+                              className="mt-1 text-xs leading-relaxed text-[var(--color-text)]"
+                            >
+                              {issue.matchReason}
+                              {issue.labels.length > 0 && ` · Labels: ${issue.labels.join(', ')}`}
+                            </p>
+                          )}
                         </div>
                         <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row lg:flex-col">
                           <button
