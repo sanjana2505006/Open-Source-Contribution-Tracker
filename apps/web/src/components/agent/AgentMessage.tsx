@@ -31,10 +31,8 @@ export function AgentMessage({
 
   async function handleCopy(key: string, text: string) {
     const ok = await copyToClipboard(text);
-    if (ok) {
-      setCopiedKey(key);
-      window.setTimeout(() => setCopiedKey(null), 2000);
-    }
+    setCopiedKey(ok ? key : `failed-${key}`);
+    window.setTimeout(() => setCopiedKey(null), 2000);
   }
 
   async function handlePrepare() {
@@ -70,9 +68,11 @@ export function AgentMessage({
                   <button
                     type="button"
                     className="agent-message__code-btn"
+                    aria-label={copiedKey === `code-${index}` ? 'Code copied' : copiedKey === `failed-code-${index}` ? 'Copy failed' : 'Copy code'}
+                    aria-live="polite"
                     onClick={() => handleCopy(`code-${index}`, block.content)}
                   >
-                    {copiedKey === `code-${index}` ? 'Copied' : 'Copy'}
+                    {copiedKey === `code-${index}` ? 'Copied!' : copiedKey === `failed-code-${index}` ? 'Copy failed' : 'Copy'}
                   </button>
                 </div>
                 <pre className="agent-message__code">{block.content}</pre>
