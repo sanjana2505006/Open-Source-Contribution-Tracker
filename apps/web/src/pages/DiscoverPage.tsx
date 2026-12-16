@@ -29,6 +29,7 @@ export function DiscoverPage() {
   const [agentOpen, setAgentOpen] = useState(false);
   const [agentIssue, setAgentIssue] = useState<IssueItem | null>(null);
   const [agentInitialMessage, setAgentInitialMessage] = useState<string | null>(null);
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
 
   const load = useCallback(() => {
     if (!user) return;
@@ -55,6 +56,13 @@ export function DiscoverPage() {
     },
     [data?.profile],
   );
+
+  const filteredItems = data?.items.filter(
+    (issue) => selectedLanguages.length === 0 ||
+      (issue.language != null && selectedLanguages.some(
+        (language) => language.toLowerCase() === issue.language?.toLowerCase(),
+      )),
+  ) ?? [];
 
   if (!user) {
     return (
@@ -127,9 +135,16 @@ export function DiscoverPage() {
               ) : (
                 <div className="flex flex-wrap gap-2 px-4 py-4">
                   {data.profile.languages.map((row) => (
-                    <span
+                    <button
+                      type="button"
                       key={row.language}
-                      className="inline-flex items-center gap-2 rounded-full bg-[var(--color-surface)] px-3 py-1 text-xs font-medium ring-1 ring-[var(--color-border)]"
+                      aria-pressed={selectedLanguages.includes(row.language)}
+                      onClick={() => setSelectedLanguages((current) => current.includes(row.language)
+                        ? current.filter((language) => language !== row.language)
+                        : [...current, row.language])}
+                      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${selectedLanguages.includes(row.language)
+                        ? 'bg-[var(--color-accent)] text-white ring-[var(--color-accent)]'
+                        : 'bg-[var(--color-surface)] ring-[var(--color-border)]'}`}
                     >
                       <span
                         className="h-2 w-2 rounded-full"
@@ -137,8 +152,13 @@ export function DiscoverPage() {
                       />
                       {row.language}
                       <span className="text-[var(--color-muted)]">{row.sharePercent}%</span>
-                    </span>
+                    </button>
                   ))}
+                  {selectedLanguages.length > 0 && (
+                    <button type="button" className="text-xs text-[var(--color-accent)] underline" onClick={() => setSelectedLanguages([])}>
+                      Clear filters
+                    </button>
+                  )}
                 </div>
               )}
               {data.profile.familiarRepos.length > 0 && (
@@ -185,9 +205,16 @@ export function DiscoverPage() {
                     </button>
                   </p>
                 </div>
+              ) : filteredItems.length === 0 ? (
+                <div className="px-4 py-10 text-center text-sm text-[var(--color-muted)]">
+                  No issues match the selected languages.{' '}
+                  <button type="button" className="text-[var(--color-accent)] underline" onClick={() => setSelectedLanguages([])}>
+                    Clear filters
+                  </button>
+                </div>
               ) : (
                 <ul className="divide-y divide-[var(--color-border)]">
-                  {data.items.map((issue) => (
+                  {filteredItems.map((issue) => (
                     <li key={issue.id}>
                       <div className="flex flex-col gap-3 px-4 py-4 lg:flex-row lg:items-start lg:gap-4">
                         <div className="min-w-0 flex-1">
