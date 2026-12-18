@@ -6,10 +6,7 @@ import { AgentPanel } from '../components/agent/AgentPanel';
 import { LoggedOutLanding } from '../components/LoggedOutLanding';
 import { PageHeader } from '../components/PageHeader';
 import { Panel } from '../components/Panel';
-import {
-  buildBeginnerMentorshipPrompt,
-  goodFirstIssueToIssueItem,
-} from '../lib/issueMentorship';
+import { buildBeginnerMentorshipPrompt, goodFirstIssueToIssueItem } from '../lib/issueMentorship';
 import { fetchGoodFirstIssues } from '../lib/recommendationsApi';
 import { languageColor } from '../lib/languageColors';
 import { repoPath } from '../lib/repoPath';
@@ -26,6 +23,7 @@ export function DiscoverPage() {
   const [data, setData] = useState<GoodFirstIssueRecommendations | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
   const [agentOpen, setAgentOpen] = useState(false);
   const [agentIssue, setAgentIssue] = useState<IssueItem | null>(null);
   const [agentInitialMessage, setAgentInitialMessage] = useState<string | null>(null);
@@ -55,6 +53,24 @@ export function DiscoverPage() {
     },
     [data?.profile],
   );
+
+  function toggleLanguage(language: string) {
+    setSelectedLanguages((current) =>
+      current.includes(language)
+        ? current.filter((item) => item !== language)
+        : [...current, language],
+    );
+  }
+
+  const activeLanguages = selectedLanguages.filter((language) =>
+    data?.profile.languages.some((row) => row.language === language),
+  );
+  const visibleItems =
+    data?.items.filter(
+      (issue) =>
+        activeLanguages.length === 0 ||
+        (issue.language != null && activeLanguages.includes(issue.language)),
+    ) ?? [];
 
   if (!user) {
     return (
@@ -127,9 +143,16 @@ export function DiscoverPage() {
               ) : (
                 <div className="flex flex-wrap gap-2 px-4 py-4">
                   {data.profile.languages.map((row) => (
-                    <span
+                    <button
                       key={row.language}
-                      className="inline-flex items-center gap-2 rounded-full bg-[var(--color-surface)] px-3 py-1 text-xs font-medium ring-1 ring-[var(--color-border)]"
+                      type="button"
+                      aria-pressed={activeLanguages.includes(row.language)}
+                      onClick={() => toggleLanguage(row.language)}
+                      className={`inline-flex items-center gap-2 rounded-full bg-[var(--color-surface)] px-3 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
+                        activeLanguages.includes(row.language)
+                          ? 'ring-2 ring-[var(--color-accent)]'
+                          : 'ring-1 ring-[var(--color-border)] hover:ring-[var(--color-accent)]'
+                      }`}
                     >
                       <span
                         className="h-2 w-2 rounded-full"
@@ -137,8 +160,17 @@ export function DiscoverPage() {
                       />
                       {row.language}
                       <span className="text-[var(--color-muted)]">{row.sharePercent}%</span>
-                    </span>
+                    </button>
                   ))}
+                  {activeLanguages.length > 0 && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setSelectedLanguages([])}
+                    >
+                      Clear filters
+                    </button>
+                  )}
                 </div>
               )}
               {data.profile.familiarRepos.length > 0 && (
@@ -156,7 +188,7 @@ export function DiscoverPage() {
               subtitle={
                 data.items.length > 0
                   ? 'Pick one — then hit Guide me for fork, branch, files & PR help'
-                  : data.statusNote ?? 'No matches right now — sync more repos and refresh'
+                  : (data.statusNote ?? 'No matches right now — sync more repos and refresh')
               }
             >
               {data.statusNote && data.items.length > 0 && (
@@ -164,7 +196,26 @@ export function DiscoverPage() {
                   {data.statusNote}
                 </p>
               )}
-              {data.items.length === 0 ? (
+              {activeLanguages.length > 0 && (
+                <p
+                  role="status"
+                  className="border-b border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-muted)]"
+                >
+                  Showing {visibleItems.length} of {data.items.length} issues
+                </p>
+              )}
+              {activeLanguages.length > 0 && visibleItems.length === 0 ? (
+                <div className="px-4 py-10 text-center text-sm text-[var(--color-muted)]">
+                  <p>No issues match the selected languages.</p>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm mt-3"
+                    onClick={() => setSelectedLanguages([])}
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              ) : data.items.length === 0 ? (
                 <div className="px-4 py-10 text-center text-sm text-[var(--color-muted)]">
                   <p>
                     {data.statusNote ??
@@ -187,7 +238,7 @@ export function DiscoverPage() {
                 </div>
               ) : (
                 <ul className="divide-y divide-[var(--color-border)]">
-                  {data.items.map((issue) => (
+                  {visibleItems.map((issue) => (
                     <li key={issue.id}>
                       <div className="flex flex-col gap-3 px-4 py-4 lg:flex-row lg:items-start lg:gap-4">
                         <div className="min-w-0 flex-1">
