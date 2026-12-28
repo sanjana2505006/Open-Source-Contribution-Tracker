@@ -219,11 +219,12 @@ export function OverviewPage() {
           </div>
         )}
 
-        {user && stats && !hasData && (
+        {user && stats && !loading && repos.length === 0 && (
           <div className="mt-8">
             <EmptyState
-              title="Nothing synced yet"
-              description="Hit Sync from GitHub in the header to pull your contribution data."
+              title="No repositories synced yet"
+              description="Sync from GitHub to pull your repositories and contribution data."
+              action={<SyncControls onComplete={() => loadData().catch(() => {})} />}
             />
           </div>
         )}

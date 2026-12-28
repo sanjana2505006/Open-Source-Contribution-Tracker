@@ -4,6 +4,7 @@ import type { GoodFirstIssueItem, GoodFirstIssueRecommendations, IssueItem } fro
 import { useAuth } from '../app/AuthProvider';
 import { AgentPanel } from '../components/agent/AgentPanel';
 import { LoggedOutLanding } from '../components/LoggedOutLanding';
+import { EmptyState } from '../components/EmptyState';
 import { PageHeader } from '../components/PageHeader';
 import { Panel } from '../components/Panel';
 import {
@@ -165,26 +166,16 @@ export function DiscoverPage() {
                 </p>
               )}
               {data.items.length === 0 ? (
-                <div className="px-4 py-10 text-center text-sm text-[var(--color-muted)]">
-                  <p>
-                    {data.statusNote ??
-                      'No good-first issues found for your stack yet. Try a full sync on Overview.'}
-                  </p>
-                  <p className="mt-3">
-                    <Link to="/" className="text-[var(--color-accent)] hover:underline">
+                <EmptyState
+                  title="No good-first issues found"
+                  description={data.statusNote ?? 'Sync your contribution data on Overview to find matches for your stack.'}
+                  icon="search"
+                  action={
+                    <Link to="/" className="btn btn-primary">
                       Sync from Overview
                     </Link>
-                    {' · '}
-                    <button
-                      type="button"
-                      className="text-[var(--color-accent)] hover:underline"
-                      onClick={load}
-                      disabled={loading}
-                    >
-                      Refresh matches
-                    </button>
-                  </p>
-                </div>
+                  }
+                />
               ) : (
                 <ul className="divide-y divide-[var(--color-border)]">
                   {data.items.map((issue) => (

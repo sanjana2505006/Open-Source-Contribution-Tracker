@@ -5,6 +5,7 @@ import { useAuth } from '../app/AuthProvider';
 import { LoggedOutLanding } from '../components/LoggedOutLanding';
 import { IssueFilterTabs } from '../components/IssueFilterTabs';
 import { IssueTable } from '../components/IssueTable';
+import { EmptyState } from '../components/EmptyState';
 import { PageHeader } from '../components/PageHeader';
 import { Panel } from '../components/Panel';
 import { fetchIssues, syncIssuesOnly } from '../lib/api';
@@ -187,23 +188,29 @@ export function IssuesPage() {
         />
 
         <Panel flush title={panelTitle} subtitle={panelSubtitle}>
-          {!loading && !error && total === 0 && (
-            <p className="border-b border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-muted)]">
-              No issues saved yet. Click <strong>Sync issues from GitHub</strong> above — it only
-              pulls issues (much faster than a full sync on Overview).
-            </p>
+          {!loading && !error && issues.length === 0 ? (
+            <EmptyState
+              title="No issues to show"
+              description={emptyMessage}
+              action={
+                <button type="button" onClick={handleSyncIssues} disabled={syncing} className="btn btn-primary">
+                  {syncing ? 'Syncing issues…' : 'Sync issues from GitHub'}
+                </button>
+              }
+            />
+          ) : (
+            <IssueTable
+              issues={issues}
+              loading={loading}
+              showRepository
+              variant={role === 'stuck' ? 'stuck' : 'default'}
+              emptyMessage={emptyMessage}
+              onAskAgent={(issue) => {
+                setAgentIssue(issue);
+                setAgentOpen(true);
+              }}
+            />
           )}
-          <IssueTable
-            issues={issues}
-            loading={loading}
-            showRepository
-            variant={role === 'stuck' ? 'stuck' : 'default'}
-            emptyMessage={emptyMessage}
-            onAskAgent={(issue) => {
-              setAgentIssue(issue);
-              setAgentOpen(true);
-            }}
-          />
         </Panel>
       </main>
 
