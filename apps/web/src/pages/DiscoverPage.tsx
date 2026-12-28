@@ -159,6 +159,13 @@ export function DiscoverPage() {
                   : data.statusNote ?? 'No matches right now — sync more repos and refresh'
               }
             >
+              {data.items.length > 0 && (
+                <p className="border-b border-[var(--color-border)] px-4 py-3 text-xs text-[var(--color-muted)]">
+                  Match scores prioritize familiar repositories and languages in your profile.
+                  Recent updates and help-wanted labels also contribute. Scores are a ranking
+                  heuristic, not a probability of acceptance.
+                </p>
+              )}
               {data.statusNote && data.items.length > 0 && (
                 <p className="border-b border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-muted)]">
                   {data.statusNote}
@@ -226,9 +233,10 @@ export function DiscoverPage() {
                               </>
                             )}
                           </p>
-                          <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-text)]">
-                            {issue.matchReason}
-                          </p>
+                          <details className="mt-1.5 text-xs leading-relaxed text-[var(--color-text)]">
+                            <summary className="cursor-pointer">Why this issue?</summary>
+                            <p className="mt-1">{issue.matchReason}</p>
+                          </details>
                         </div>
                         <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row lg:flex-col">
                           <button
